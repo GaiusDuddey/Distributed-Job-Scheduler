@@ -1,0 +1,46 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: scheduler-service
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:jobscheduler}
+    username: ${POSTGRES_USER:scheduler}
+    password: ${POSTGRES_PASSWORD:secret}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 5000ms
+
+scheduler:
+  poll-interval-ms: ${SCHEDULER_POLL_INTERVAL_MS:5000}
+  leader-ttl-seconds: ${SCHEDULER_LEADER_TTL_SECONDS:30}
+  leader-renew-interval-ms: ${SCHEDULER_LEADER_RENEW_INTERVAL_MS:15000}
+  batch-size: ${SCHEDULER_BATCH_SIZE:100}
+
+retry:
+  backoff-base-seconds: ${RETRY_BACKOFF_BASE_SECONDS:10}
+  backoff-multiplier: ${RETRY_BACKOFF_MULTIPLIER:2}
+
+logging:
+  level:
+    com.scheduler: DEBUG
+    org.springframework: INFO
